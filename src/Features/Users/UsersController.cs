@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using API_AchadosEPerdidos.Features.Users.CreateUser;
 using API_AchadosEPerdidos.Features.Users.Login;
 using API_AchadosEPerdidos.Features.Users.ConfirmUser;
+using API_AchadosEPerdidos.Features.Users.ListarUsuarios;
+using API_AchadosEPerdidos.Features.Users.AtualizarUsuario;
 
 namespace API_AchadosEPerdidos.Features.Users;
 
@@ -35,5 +37,21 @@ public class UsersController : ControllerBase
     {
         var result = await _mediator.Send(new ConfirmUserCommand(token));
         return result ? Ok("Conta confirmada com sucesso!") : BadRequest("Token inválido ou expirado.");
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> ListarUsuarios()
+    {
+        var resultado = await _mediator.Send(new ListarUsuariosQuery());
+        await resultado.ExecuteAsync(HttpContext);
+        return new EmptyResult();
+    }
+
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> AtualizarUsuario([FromRoute] Guid id, [FromBody] AtualizarUsuarioRequest request)
+    {
+        var resultado = await _mediator.Send(new AtualizarUsuarioCommand(id, request));
+        await resultado.ExecuteAsync(HttpContext);
+        return new EmptyResult();
     }
 }

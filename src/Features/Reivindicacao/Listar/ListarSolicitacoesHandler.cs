@@ -9,9 +9,17 @@ public record SolicitacaoPendenteDto(
     int ReivindicacaoId,
     int ItemId,
     string ItemNome,
+    string CategoriaNome,
+    string LocalNome,
+    string? FotoCapaUrl,
     Guid AlunoId,
+    string SolicitanteNome,
+    string SolicitanteEmail,
+    string SolicitanteTelefone,
     DateTime DataSolicitacao,
-    string ProvaEscrita
+    string ProvaEscrita,
+    int StatusId,
+    string StatusNome
 );
 
 public record ObterSolicitacoesPendentesQuery() : IRequest<IResult>;
@@ -27,19 +35,33 @@ public class ObterSolicitacoesPendentesHandler : IRequestHandler<ObterSolicitaco
 
     public async Task<IResult> Handle(ObterSolicitacoesPendentesQuery request, CancellationToken ct)
     {
-        var solicitacoes = await _context.Reivindicacoes
-            .AsNoTracking()
-            .Where(r => r.StatusId == 7) 
-            .OrderBy(r => r.DataSolicitacao) 
-            .Select(r => new SolicitacaoPendenteDto(
+        var solicitacoes = await (
+            from r in _context.Reivindicacoes.AsNoTracking()
+            where r.StatusId == 7
+            join i in _context.Itens on r.ItemId equals i.Id into itens
+            from item in itens.DefaultIfEmpty()
+            join u in _context.Usuarios on r.UsuarioId equals u.Id into usuarios
+            from usuario in usuarios.DefaultIfEmpty()
+            join s in _context.StatusItens on r.StatusId equals s.Id into status
+            from st in status.DefaultIfEmpty()
+            orderby r.DataSolicitacao
+            select new SolicitacaoPendenteDto(
                 r.Id,
                 r.ItemId,
-                _context.Itens.FirstOrDefault(i => i.Id == r.ItemId) != null 
-                    ? _context.Itens.FirstOrDefault(i => i.Id == r.ItemId)!.Nome 
-                    : "Item Desconhecido",
+                item != null ? item.Nome : "Item Desconhecido",
+                item != null && item.Categoria != null ? item.Categoria.Nome : "Sem Categoria",
+                item != null && item.Local != null ? item.Local.Nome : "Sem Local",
+                item != null
+                    ? item.Imagens.OrderByDescending(img => img.IsMain).Select(img => img.Url).FirstOrDefault()
+                    : null,
                 r.UsuarioId,
+                usuario != null ? usuario.Nome : "Usuário Desconhecido",
+                usuario != null ? usuario.Email : "",
+                usuario != null ? usuario.Telefone : "",
                 r.DataSolicitacao,
-                r.Prova
+                r.Prova,
+                r.StatusId,
+                st != null ? st.Status : "Sem Status"
             ))
             .ToListAsync(ct);
 

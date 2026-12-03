@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using API_AchadosEPerdidos.Features.Reivindicacao.Solicitacao;
 using API_AchadosEPerdidos.Features.Reivindicacao.Analise;
 using API_AchadosEPerdidos.Features.Reivindicacao.ObterPendentes;
+using API_AchadosEPerdidos.Features.Reivindicacao.Detalhe;
 
 namespace API_AchadosEPerdidos.Controllers;
 
@@ -38,6 +39,14 @@ public class ReivindicacaoController : ControllerBase
     public async Task<IActionResult> ObterSolicitacoes()
     {
         var resultado = await _mediator.Send(new ObterSolicitacoesPendentesQuery());
+        await resultado.ExecuteAsync(HttpContext);
+        return new EmptyResult();
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> ObterReivindicacaoPorId([FromRoute] int id)
+    {
+        var resultado = await _mediator.Send(new ObterReivindicacaoPorIdQuery(id));
         await resultado.ExecuteAsync(HttpContext);
         return new EmptyResult();
     }
