@@ -9,7 +9,7 @@ namespace API_AchadosEPerdidos.Features.Users.Login;
 
 public record LoginRequest(string Email, string Senha);
 //FinOps PCG (implementar em pasta de testes futuramente)
-public record LoginResponse(string Nome, string Token, object FinOps, Guid Id);
+public record LoginResponse(string Nome, string Token, Guid Id, int AcessoId);
 public record LoginCommand(LoginRequest Request) : IRequest<LoginResponse?>;
 
 public class LoginHandler : IRequestHandler<LoginCommand, LoginResponse?>
@@ -63,29 +63,29 @@ public class LoginHandler : IRequestHandler<LoginCommand, LoginResponse?>
         var tempoTotalPassado = stopwatch.Elapsed.TotalMilliseconds;
 
         //simulação baseada em uma instância AWS EC2 t3.medium de R$ 0,25/hora
-        double usoCpuPorcentagem = Math.Round((tempoDeCpuConsumido / (tempoTotalPassado * Environment.ProcessorCount)) * 100, 2);
-        if (usoCpuPorcentagem > 100) usoCpuPorcentagem = 100;
+        //double usoCpuPorcentagem = Math.Round((tempoDeCpuConsumido / (tempoTotalPassado * Environment.ProcessorCount)) * 100, 2);
+        //if (usoCpuPorcentagem > 100) usoCpuPorcentagem = 100;
 
-        double custoBasePorSegundo = 0.25 / 3600; 
-        double fatorCarga = 1.0 + (usoCpuPorcentagem / 100.0); 
-        double custoFinalReais = Math.Round(custoBasePorSegundo * (tempoTotalPassado / 1000) * fatorCarga, 6);
+        //double custoBasePorSegundo = 0.25 / 3600; 
+        //double fatorCarga = 1.0 + (usoCpuPorcentagem / 100.0); 
+        //double custoFinalReais = Math.Round(custoBasePorSegundo * (tempoTotalPassado / 1000) * fatorCarga, 6);
 
-        var metricasFinOps = new
-        {
-            UsoMetrica = "FinOps (Cloud Financial Operations)",
-            ConsumoHardware = new
-            {
-                UsoCPU = $"{usoCpuPorcentagem}%",
-                TempoProcessamento = $"{Math.Round(tempoTotalPassado, 2)} ms"
-            },
-            ImpactoFinanceiro = new
-            {
-                Moeda = "BRL (R$)",
-                CustoDestaOperacao = custoFinalReais,
-                AnaliseComportamental = "Custo calculado sob demanda proporcional ao tempo de retenção da Thread e pico de CPU."
-            }
-        };
+        //var metricasFinOps = new
+        //{
+        //    UsoMetrica = "FinOps (Cloud Financial Operations)",
+        //    ConsumoHardware = new
+        //    {
+        //        UsoCPU = $"{usoCpuPorcentagem}%",
+        //        TempoProcessamento = $"{Math.Round(tempoTotalPassado, 2)} ms"
+        //    },
+        //    ImpactoFinanceiro = new
+        //    {
+        //        Moeda = "BRL (R$)",
+        //        CustoDestaOperacao = custoFinalReais,
+        //        AnaliseComportamental = "Custo calculado sob demanda proporcional ao tempo de retenção da Thread e pico de CPU."
+        //    }
+        //};
 
-        return new LoginResponse(user.Nome, tokenReal, metricasFinOps, user.Id);
+        return new LoginResponse(user.Nome, tokenReal, user.Id, user.AcessoId);
     }
 }
